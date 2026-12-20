@@ -467,8 +467,8 @@ dependencies = [
 
 [[package]]
 name = "gh-codeowners"
-version = "0.4.0"
-source = "git+https://github.com/chdsbd/gh-codeowners?rev=9afe13099ae17f18f7f222e3be039074da47f675#9afe13099ae17f18f7f222e3be039074da47f675"
+version = "0.4.1"
+source = "git+https://github.com/chdsbd/gh-codeowners?rev=7d0b7c058b2b2e3907cce80e02d782c449f5119a#7d0b7c058b2b2e3907cce80e02d782c449f5119a"
 dependencies = [
  "annotate-snippets",
  "anstream",

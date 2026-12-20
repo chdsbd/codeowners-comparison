@@ -7,4 +7,4 @@ publish = false
 [dependencies]
 codeowners = "=0.1.3"
 codeowners-rs = "=0.1.1"
-gh-codeowners = { git = "https://github.com/chdsbd/gh-codeowners", rev = "9afe13099ae17f18f7f222e3be039074da47f675" }
+gh-codeowners = { git = "https://github.com/chdsbd/gh-codeowners", rev = "7d0b7c058b2b2e3907cce80e02d782c449f5119a" }

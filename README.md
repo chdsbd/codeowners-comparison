@@ -16,7 +16,7 @@ They were recorded from a private test repository, by reading which rule GitHub 
 
 | Library | Language | Version | Agrees with GitHub |
 |---|---|---|---|
-| [gh-codeowners](https://github.com/chdsbd/gh-codeowners) | Rust | `9afe130` | 4185/4185 |
+| [gh-codeowners](https://github.com/chdsbd/gh-codeowners) | Rust | 0.4.1 | 4185/4185 |
 | [codeowners-tool](https://github.com/jordonpeterson/codeowners-tool) | Go | 1.0.1 | 4049/4185 |
 | [sbdchd/codeowners](https://github.com/sbdchd/codeowners) | Python | 0.9.0 | 4039/4185 |
 | [codeowners-rs](https://crates.io/crates/codeowners-rs) | Rust | 0.1.1 | 4032/4185 |
