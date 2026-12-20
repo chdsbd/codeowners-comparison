@@ -90,9 +90,10 @@ def main() -> None:
     )
     args = parser.parse_args()
 
+    # Not splitlines(), which also splits on whitespace inside the cases.
     cases = [
         tuple(line.split(" | "))
-        for line in FIXTURE.read_text(encoding="utf-8").splitlines()
+        for line in FIXTURE.read_text(encoding="utf-8").split("\n")
         if line and not line.startswith("#")
     ]
     results: dict[str, list[str]] = {}
