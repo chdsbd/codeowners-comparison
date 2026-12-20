@@ -16,7 +16,7 @@ They were recorded from a private test repository, by reading which rule GitHub 
 
 | Library | Language | Version | Agrees with GitHub |
 |---|---|---|---|
-| [gh-codeowners](https://github.com/chdsbd/gh-codeowners) | Rust | `f4ee72c` | 4185/4185 |
+| [gh-codeowners](https://github.com/chdsbd/gh-codeowners) | Rust | `9afe130` | 4185/4185 |
 | [codeowners-tool](https://github.com/jordonpeterson/codeowners-tool) | Go | 1.0.1 | 4049/4185 |
 | [sbdchd/codeowners](https://github.com/sbdchd/codeowners) | Python | 0.9.0 | 4039/4185 |
 | [codeowners-rs](https://crates.io/crates/codeowners-rs) | Rust | 0.1.1 | 4032/4185 |
@@ -41,18 +41,18 @@ CPU is processor time added up over every core, so it is more than the elapsed t
 
 | Tool | What it computes | Mac | Mac CPU | Linux | Linux CPU |
 |---|---|---|---|---|---|
-| gh-codeowners `list` | files each rule owns | 37 ms | 35 ms | 57 ms | 56 ms |
-| gh-codeowners `check --unused` | problems, including rules matching nothing | 37 ms | 35 ms | 55 ms | 54 ms |
-| `git ls-files` piped to codeowners-rs | owner of each file | 54 ms | 346 ms | 33 ms | 106 ms |
-| codeowners-rs, walking the tree | owner of each file | 98 ms | 712 ms | 67 ms | 210 ms |
-| beaugunderson/codeowners `audit` | owner of each file | 343 ms | 405 ms | 359 ms | 453 ms |
-| hmarr/codeowners | owner of each file | 379 ms | 378 ms | 440 ms | 445 ms |
-| codeowners-validator, `files` check | rules matching no files | 823 ms | 7.4 s | 243 ms | 667 ms |
-| codeowners-audit | unowned files and other checks | 1.3 s | 1.3 s | 2.5 s | 2.7 s |
-| codeowners-tool `audit` | 12 checks, including rules matching nothing and shadowed rules | 1.3 s | 1.3 s | 1.7 s | 1.7 s |
-| snyk fork `audit` | owner of each file | 12 s | 15 s | 23 s | 27 s |
-| jjmschofield/github-codeowners `audit` | owner of each file | 14 s | 18 s | 27 s | 32 s |
-| codeowners-deadzone `scan` | coverage, unused and shadowed rules | 69 s | 69 s | 120 s | 120 s |
+| gh-codeowners `list` | files each rule owns | 14 ms | 12 ms | 18 ms | 18 ms |
+| gh-codeowners `check --unused` | problems, including rules matching nothing | 13 ms | 11 ms | 18 ms | 17 ms |
+| `git ls-files` piped to codeowners-rs | owner of each file | 55 ms | 314 ms | 34 ms | 109 ms |
+| codeowners-rs, walking the tree | owner of each file | 101 ms | 680 ms | 68 ms | 223 ms |
+| beaugunderson/codeowners `audit` | owner of each file | 356 ms | 421 ms | 363 ms | 458 ms |
+| hmarr/codeowners | owner of each file | 401 ms | 399 ms | 430 ms | 433 ms |
+| codeowners-validator, `files` check | rules matching no files | 810 ms | 6.7 s | 248 ms | 695 ms |
+| codeowners-audit | unowned files and other checks | 1.3 s | 1.3 s | 2.6 s | 2.7 s |
+| codeowners-tool `audit` | 12 checks, including rules matching nothing and shadowed rules | 1.4 s | 1.4 s | 1.7 s | 1.7 s |
+| snyk fork `audit` | owner of each file | 13 s | 16 s | 25 s | 27 s |
+| jjmschofield/github-codeowners `audit` | owner of each file | 14 s | 15 s | 25 s | 29 s |
+| codeowners-deadzone `scan` | coverage, unused and shadowed rules | 70 s | 70 s | 123 s | 123 s |
 
 The repository is fetched without file contents and checked out as empty files, which is all the tools read. To run it:
 
