@@ -16,11 +16,13 @@ which is all the tools read.
 
 Needs git, cargo, go and npm on PATH. Tools are installed into a temporary
 directory at pinned versions; `node/` must have its dependencies installed
-(`npm ci` there). Prints a Markdown table of median times.
+(`npm ci` there). Prints a Markdown table of median elapsed and CPU times.
+CPU time adds up every core, and includes the processes a tool starts.
 """
 
 import argparse
 import os
+import resource
 import shutil
 import statistics
 import subprocess
@@ -51,6 +53,20 @@ class Tool:
     # problems.
     ok: set[int] = field(default_factory=lambda: {0})
     env: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass
+class Result:
+    seconds: float
+    # User and system time, including child processes.
+    cpu: float
+    # Why it didn't finish, or empty.
+    error: str = ""
+
+
+def cpu_time() -> float:
+    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return usage.ru_utime + usage.ru_stime
 
 
 def sh(args: list[str], cwd: Path | None = None, **kwargs) -> str:
@@ -136,7 +152,7 @@ def tools(bins: dict[str, Path], gh_codeowners: Path) -> list[Tool]:
             ok={0, 1},
         ),
         Tool(
-            "codeowners-rs, file list from git ls-files",
+            "git ls-files piped to codeowners-rs",
             "owner of each file",
             ["sh", "-c", f"git ls-files | {bins['codeowners-rs']} -p /dev/stdin"],
         ),
@@ -214,11 +230,11 @@ def tools(bins: dict[str, Path], gh_codeowners: Path) -> list[Tool]:
     ]
 
 
-def run(tool: Tool, repo: Path, timeout: float) -> tuple[float | None, str]:
-    """Seconds taken, or None and why it didn't finish."""
+def run(tool: Tool, repo: Path, timeout: float) -> Result:
+    cpu = cpu_time()
     start = time.perf_counter()
     try:
-        result = subprocess.run(
+        process = subprocess.run(
             tool.command,
             check=False,
             cwd=repo,
@@ -230,14 +246,29 @@ def run(tool: Tool, repo: Path, timeout: float) -> tuple[float | None, str]:
             timeout=timeout,
         )
     except subprocess.TimeoutExpired:
-        return None, f"over {timeout:.0f} s"
-    elapsed = time.perf_counter() - start
-    if result.returncode in tool.ok:
-        return elapsed, ""
-    if "heap out of memory" in result.stderr:
-        return None, f"out of memory after {elapsed:.0f} s"
-    error = result.stderr.strip().splitlines()[0][:60] if result.stderr.strip() else ""
-    return None, f"failed: exit {result.returncode} {error}".strip()
+        return Result(timeout, cpu_time() - cpu, f"over {timeout:.0f} s")
+    result = Result(time.perf_counter() - start, cpu_time() - cpu)
+    if process.returncode in tool.ok:
+        return result
+    if "heap out of memory" in process.stderr:
+        result.error = f"out of memory after {result.seconds:.0f} s"
+    else:
+        lines = process.stderr.strip().splitlines()
+        error = lines[0][:60] if lines else ""
+        result.error = f"failed: exit {process.returncode} {error}".strip()
+    return result
+
+
+def measure(tool: Tool, repo: Path, runs: int, timeout: float) -> Result:
+    """Median times of `runs` runs, or of one if it takes over 10 s."""
+    results = [run(tool, repo, timeout)]
+    while not results[-1].error and results[0].seconds < 10 and len(results) < runs:
+        results.append(run(tool, repo, timeout))
+    return Result(
+        statistics.median(result.seconds for result in results),
+        statistics.median(result.cpu for result in results),
+        results[-1].error,
+    )
 
 
 def show(seconds: float) -> str:
@@ -276,30 +307,22 @@ def main() -> None:
         header = (
             "| Tool | What it computes | "
             + " | ".join(
-                f"{name} ({len((work / f'{name}.paths').read_text().splitlines()):,} files)"
+                f"{name} ({len((work / f'{name}.paths').read_text().splitlines()):,} files) | CPU time"
                 for name in repos
             )
             + " |"
         )
         print(header)
-        print("|---|---|" + "---|" * len(repos))
+        print("|---|---|" + "---|---|" * len(repos))
         per_repo = {name: tools(bins, args.gh_codeowners.resolve()) for name in repos}
         for i, tool in enumerate(per_repo["sentry"]):
             cells = []
             for name, repo in repos.items():
-                here = per_repo[name][i]
-                first, why = run(here, repo, args.timeout)
-                if first is None:
-                    cells.append(why)
-                    continue
-                times = [first]
-                if first < 10:
-                    for _ in range(args.runs - 1):
-                        seconds, why = run(here, repo, args.timeout)
-                        if seconds is None:
-                            break
-                        times.append(seconds)
-                cells.append(why or show(statistics.median(times)))
+                result = measure(per_repo[name][i], repo, args.runs, args.timeout)
+                if result.error:
+                    cells += [result.error, "—"]
+                else:
+                    cells += [show(result.seconds), show(result.cpu)]
             print(
                 f"| {tool.name} | {tool.does} | " + " | ".join(cells) + " |", flush=True
             )
