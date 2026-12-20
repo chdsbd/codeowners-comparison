@@ -28,9 +28,3 @@ jobs:
         with:
           enable-cache: false
       - run: uv run compare.py --require-all
-        env:
-          # gh-codeowners is private, so Cargo fetches it with a token that
-          # can read it.
-          GIT_CONFIG_COUNT: 1
-          GIT_CONFIG_KEY_0: url.https://x-access-token:${{ secrets.GH_CODEOWNERS_TOKEN }}@github.com/chdsbd/gh-codeowners.insteadOf
-          GIT_CONFIG_VALUE_0: https://github.com/chdsbd/gh-codeowners

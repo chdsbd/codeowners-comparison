@@ -76,5 +76,3 @@ Each library has a small driver that prints a verdict for every case: `1` if the
 - [`node/`](node) runs the `@snyk/github-codeowners` fork, jjmschofield/github-codeowners, beaugunderson/codeowners, codeowners-deadzone and codeowners-audit.
 - [`clis.py`](clis.py) runs codeowners-validator and codeowners-tool, which are only usable as commands. It builds them with `go install`, then runs them on small repositories made from the cases. codeowners-validator's `files` check reports rules that match no files, so each case gets a repository with just that file. codeowners-tool's `snapshot` lists each committed file's owners, so each CODEOWNERS line gets a committed repository with its paths.
 - sbdchd/codeowners runs inside `compare.py`.
-
-gh-codeowners is private for now, so Cargo fetches it with the `git` command, using your git credentials. In CI, the `GH_CODEOWNERS_TOKEN` secret needs read access to it.
