@@ -1,6 +1,6 @@
 # codeowners-comparison
 
-How CODEOWNERS libraries and tools match files, compared with GitHub itself, and how fast they are on real repositories.
+How CODEOWNERS libraries and tools match files, compared with GitHub itself, and how fast they are on a real repository.
 
 [`data/github.txt`](data/github.txt) records which files GitHub says a CODEOWNERS line owns, for 4,185 lines and paths. Each case is one line, a path and GitHub's answer:
 
@@ -10,24 +10,24 @@ How CODEOWNERS libraries and tools match files, compared with GitHub itself, and
 
 They were recorded from a private test repository, by reading which rule GitHub shows as owning each file, or for the whitespace cases, which lines its errors API rejects. The cases cover the parts of GitHub's matching that its docs don't spell out, like `!`, `?`, `**`, escapes, brackets, comments and whitespace.
 
-[`examples/CODEOWNERS`](examples/CODEOWNERS) is an example file with a commented rule for each of those quirks, and notes on which libraries get each one wrong.
+[`examples/CODEOWNERS`](examples/CODEOWNERS) is an example file with a commented rule for each of those quirks, and notes on which of five other libraries get each one wrong.
 
 ## Results
 
-| Library | Language | Agrees with GitHub |
-|---|---|---|
-| [gh-codeowners](https://github.com/chdsbd/gh-codeowners) | Rust | 4185/4185 |
-| [codeowners-tool](https://github.com/jordonpeterson/codeowners-tool) | Go | 4049/4185 |
-| [sbdchd/codeowners](https://github.com/sbdchd/codeowners) | Python | 4039/4185 |
-| [codeowners-rs](https://crates.io/crates/codeowners-rs) | Rust | 4032/4185 |
-| [jjmschofield/github-codeowners](https://github.com/jjmschofield/github-codeowners), which the fork is based on | Node | 4032/4185 |
-| [hmarr/codeowners](https://github.com/hmarr/codeowners) | Go | 4028/4185 |
-| [codeowners-deadzone](https://www.npmjs.com/package/codeowners-deadzone) | Node | 4020/4185 |
-| [chdsbd/github-codeowners](https://github.com/chdsbd/github-codeowners), a fork of `@snyk/github-codeowners` | Node | 4012/4185 |
-| [softprops/codeowners](https://crates.io/crates/codeowners) | Rust | 3993/4185 |
-| [codeowners-audit](https://github.com/watson/codeowners-audit) | Node | 3991/4185 |
-| [codeowners-validator](https://github.com/mszostok/codeowners-validator) | Go | 3990/4185 |
-| [beaugunderson/codeowners](https://github.com/beaugunderson/codeowners) | Node | 3976/4185 |
+| Library | Language | Version | Agrees with GitHub |
+|---|---|---|---|
+| [gh-codeowners](https://github.com/chdsbd/gh-codeowners) | Rust | `f4ee72c` | 4185/4185 |
+| [codeowners-tool](https://github.com/jordonpeterson/codeowners-tool) | Go | 1.0.1 | 4049/4185 |
+| [sbdchd/codeowners](https://github.com/sbdchd/codeowners) | Python | 0.9.0 | 4039/4185 |
+| [codeowners-rs](https://crates.io/crates/codeowners-rs) | Rust | 0.1.1 | 4032/4185 |
+| [jjmschofield/github-codeowners](https://github.com/jjmschofield/github-codeowners), which the fork is based on | Node | 0.2.1 | 4032/4185 |
+| [hmarr/codeowners](https://github.com/hmarr/codeowners) | Go | `11d3ff2` | 4028/4185 |
+| [codeowners-deadzone](https://www.npmjs.com/package/codeowners-deadzone) | Node | 0.1.1 | 4020/4185 |
+| [chdsbd/github-codeowners](https://github.com/chdsbd/github-codeowners), a fork of `@snyk/github-codeowners` | Node | `bb24c2a` | 4012/4185 |
+| [softprops/codeowners](https://crates.io/crates/codeowners) | Rust | 0.1.3 | 3993/4185 |
+| [codeowners-audit](https://github.com/watson/codeowners-audit) | Node | 2.9.0 | 3991/4185 |
+| [codeowners-validator](https://github.com/mszostok/codeowners-validator) | Go | 0.7.4 | 3990/4185 |
+| [beaugunderson/codeowners](https://github.com/beaugunderson/codeowners) | Node | 6.0.0 | 3988/4185 |
 
 ## Speed
 
@@ -35,22 +35,22 @@ Time to check a whole repository, with each tool doing its closest equivalent: c
 
 The repository is [getsentry/sentry](https://github.com/getsentry/sentry) at `063a6cb`, with its own CODEOWNERS (773 rules) and 22,256 files.
 
-Measured on a 10-core Mac on 2026-11-07. Times are medians of 11 runs; tools taking over 10 s ran once. gh-codeowners is at `2342809`.
+Measured on 2026-12-20 with Node 24. Each tool ran by itself, 11 times, or once if it took over 10 s. The Mac is an M1 Pro, and its times are medians of three rounds. Linux is five Cloudflare Containers with 4 vCPUs (AMD EPYC), and its times are medians across them. Versions are the ones above, except that hmarr/codeowners is 1.2.1 and codeowners-rs is the command at `bf0ecb4`.
 
-| Tool | What it computes | Time |
-|---|---|---|
-| gh-codeowners `list` | files each rule owns | 39 ms |
-| gh-codeowners `check --unused` | problems, including rules matching nothing | 40 ms |
-| codeowners-rs, given `git ls-files` | owner of each file | 59 ms |
-| codeowners-rs, walking the tree | owner of each file | 116 ms |
-| hmarr/codeowners | owner of each file | 495 ms |
-| codeowners-validator, `files` check | rules matching no files | 1.1 s |
-| codeowners-tool `audit` | 12 checks, including rules matching nothing and shadowed rules | 1.4 s |
-| codeowners-audit | unowned files and other checks | 2.6 s |
-| beaugunderson/codeowners `audit` | owner of each file and directory | 26 s |
-| jjmschofield/github-codeowners `audit` | owner of each file | 26 s |
-| snyk fork `audit` | owner of each file | 30 s |
-| codeowners-deadzone `scan` | coverage, unused and shadowed rules | 97 s |
+| Tool | What it computes | Mac | Linux |
+|---|---|---|---|
+| gh-codeowners `list` | files each rule owns | 37 ms | 51 ms |
+| gh-codeowners `check --unused` | problems, including rules matching nothing | 39 ms | 51 ms |
+| codeowners-rs, given `git ls-files` | owner of each file | 55 ms | 31 ms |
+| codeowners-rs, walking the tree | owner of each file | 99 ms | 63 ms |
+| beaugunderson/codeowners `audit` | owner of each file | 371 ms | 353 ms |
+| hmarr/codeowners | owner of each file | 387 ms | 394 ms |
+| codeowners-validator, `files` check | rules matching no files | 816 ms | 238 ms |
+| codeowners-audit | unowned files and other checks | 1.3 s | 2.4 s |
+| codeowners-tool `audit` | 12 checks, including rules matching nothing and shadowed rules | 1.4 s | 1.6 s |
+| snyk fork `audit` | owner of each file | 14 s | 22 s |
+| jjmschofield/github-codeowners `audit` | owner of each file | 14 s | 25 s |
+| codeowners-deadzone `scan` | coverage, unused and shadowed rules | 71 s | 113 s |
 
 The repository is fetched without file contents and checked out as empty files, which is all the tools read. To run it:
 
@@ -67,9 +67,9 @@ It needs git, cargo, go and npm on `PATH`, and installs the other tools at pinne
 uv run compare.py
 ```
 
-It prints how often each library agrees with GitHub, and the cases where it doesn't, grouped by CODEOWNERS line. `--limit N` sets how many lines to show for each library. It needs cargo, go and npm on `PATH`, and skips a library whose tool is missing, unless you pass `--require-all`. It exits with status 1 if gh-codeowners disagrees with GitHub.
+It prints how often each library agrees with GitHub, and the cases where it doesn't, grouped by CODEOWNERS line. `--limit N` sets how many lines to show for each library. It needs git, cargo, go and npm on `PATH`, and skips a library if cargo, go or npm is missing, unless you pass `--require-all`. It exits with status 1 if gh-codeowners disagrees with GitHub.
 
-Each library has a small driver that prints a verdict for every case: `1` if the line owns the file, `0` if not, `E` if the library rejects the line, and `P` if it panics. A rejected line counts as owning nothing, like on GitHub.
+Each library has a small driver that prints a verdict for every case: `1` if the line owns the file, `0` if not, `E` if the library reports that it rejects the line, and `P` if it panics. The sbdchd/codeowners and softprops/codeowners drivers print `0` for a rejected line, and gh-codeowners prints `E` for a line GitHub accepts but never matches too. Anything but `1` counts as owning nothing.
 
 - [`rust/`](rust) runs gh-codeowners, codeowners-rs and softprops/codeowners.
 - [`go/`](go) runs hmarr/codeowners.

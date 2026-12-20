@@ -185,8 +185,8 @@ def tools(bins: dict[str, Path], gh_codeowners: Path) -> list[Tool]:
         ),
         Tool(
             "beaugunderson/codeowners audit",
-            "owner of each file and directory",
-            [node, str(NODE / "codeowners" / "index.js"), "audit"],
+            "owner of each file",
+            [node, str(NODE / "codeowners" / "cli.js"), "audit"],
         ),
         Tool(
             "jjmschofield/github-codeowners audit",
